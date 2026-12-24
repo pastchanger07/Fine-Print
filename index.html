@@ -180,7 +180,6 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('txt').val
 document.querySelectorAll('[data-m]').forEach((b,i)=>b.onclick=()=>{mode=b.dataset.m;$('pill').style.transform=`translateX(${i*100}%)`;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x==b));$('txt').value='';changed();clearTimeout(timer);$('res').classList.remove('show');$('status').textContent='';$('hint').textContent=i?'Terms of service, privacy policy or app permissions.':'A rental agreement, loan offer, hospital bill, job offer or legal notice.'});
 
 /* ratings */
-let save;
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const me=get('fp-id')||Date.now().toString(36)+Math.random().toString(36).slice(2);put('fp-id',me);
 function draw(list,src){
@@ -194,12 +193,11 @@ const stars=[...$('stars').children], paint=n=>stars.forEach((b,i)=>b.classList.
 const offline=()=>{const n=+get('fp-stars');draw(n?[n]:[],'Showing only the rating saved in this browser.')};
 offline();
 stars.forEach((b,i)=>b.onclick=async()=>{const n=i+1;paint(n);put('fp-stars',n);$('again').hidden=false;$('thanks').textContent='Saving…';
- try{if(!save)throw 0;await save(n);$('thanks').textContent=`😊 Thanks for the ${n}-star rating!`}catch{offline();$('thanks').textContent='Saved on this device only.'}});
+ try{await Promise.race([save(n),new Promise((_,no)=>setTimeout(()=>no({code:'timed-out'}),8000))]);$('thanks').textContent=`😊 Thanks for the ${n}-star rating!`}catch(e){console.error(e);offline();$('thanks').textContent=`Saved on this device only (${e.code||e.message}).`}});
 $('again').onclick=()=>{paint(0);$('thanks').textContent='';$('again').hidden=true};
-Promise.all([app,sdk('firestore')]).then(([a,f])=>{const db=f.getFirestore(a);
- save=n=>f.setDoc(f.doc(db,'ratings',me),{stars:n});
- f.onSnapshot(f.collection(db,'ratings'),s=>draw(s.docs.map(d=>d.data().stars),'Live ratings from all visitors.'),offline);
-}).catch(console.error);
+const fire=Promise.all([app,sdk('firestore')]).then(([a,f])=>({f,db:f.getFirestore(a)}));
+async function save(n){const {f,db}=await fire;await f.setDoc(f.doc(db,'ratings',me),{stars:n})}
+fire.then(({f,db})=>f.onSnapshot(f.collection(db,'ratings'),s=>draw(s.docs.map(d=>d.data().stars),'Live ratings from all visitors.'),e=>{offline();$('src').textContent=`Can’t load shared ratings (${e.code}).`})).catch(console.error);
 
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('seen')));
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
