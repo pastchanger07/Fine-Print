@@ -1,293 +1,249 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Fine Print: read before you agree</title>
-        <link
-            href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="stylesheet" href="css/styles.css" />
-    </head>
-    <body>
-        <nav>
-            <div class="w">
-                <a class="logo" href="#work">📄 Fine Print.</a>
-                <a href="#how">How it works</a>
-                <a href="#overview">About</a>
-                <a href="#ratings">Ratings</a>
-                <a class="open" href="#work">Workspace ↗</a>
-            </div>
-        </nav>
 
-        <main class="w" id="work">
-            <header class="work-head enter enter-1">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fine Print: read before you agree</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+    <nav>
+        <div class="w">
+            <a class="logo" href="#work">📄 Fine Print.</a>
+            <a href="#how">How it works</a>
+            <a href="#overview">About</a>
+            <a href="#ratings">Ratings</a>
+            <a class="open" href="#work">Workspace ↗</a>
+        </div>
+    </nav>
+
+    <main class="w" id="work">
+        <header class="work-head enter enter-1">
+            <div>
+                <h1>Read between the lines.</h1>
+                <p class="muted">
+                    Paste or upload your fine print for an AI-calculated risk score,
+                    plain-language explanations, and privacy-first redaction.
+                </p>
+            </div>
+            <span class="tag">✦ AI-powered • Privacy protected</span>
+        </header>
+
+        <div class="grid">
+            <section class="card workspace-card enter enter-2" id="dropzone" aria-label="Document input">
+                <div class="row">
+                    <div class="tabs" role="tablist" aria-label="Review mode">
+                        <span class="pill" id="pill" aria-hidden="true"></span>
+                        <button type="button" class="on" role="tab" aria-selected="true" data-m="doc">
+                            📄 Decode a document
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-m="terms">
+                            🛡 Scan terms &amp; privacy
+                        </button>
+                    </div>
+                    <select id="lang" class="sp" aria-label="Explanation language">
+                        <option>English</option>
+                        <option>Hindi</option>
+                        <option>Kannada</option>
+                        <option>Tamil</option>
+                        <option>Telugu</option>
+                    </select>
+                </div>
+                <hr class="sep" />
+                <div class="row input-head">
+                    <div>
+                        <b>Your text</b>
+                        <span class="muted drag-hint">or drag &amp; drop a file below</span>
+                    </div>
+                    <label class="upload-btn sp" for="file">
+                        <span class="upload-icon" aria-hidden="true">⬆</span>
+                        <span>Upload file <small>(.txt / .md)</small></span>
+                        <input type="file" id="file" class="sr-only" accept=".txt,.md,text/plain" />
+                    </label>
+                </div>
+                <textarea id="txt" maxlength="14000"
+                    placeholder="Paste or drop the clauses you want to understand (.txt or .md)"
+                    aria-describedby="hint count privacySummary"></textarea>
+                <div class="row muted">
+                    <span id="hint">A rental agreement, loan offer, hospital bill, job offer or legal
+                        notice.</span>
+                    <span class="sp" id="count">0 / 14,000</span>
+                </div>
+
+                <div class="privacy-bar" role="region" aria-label="Privacy protection">
+                    <label class="privacy-toggle" for="redact">
+                        <input type="checkbox" id="redact" checked />
+                        <span>
+                            <b>🔒 Privacy Guard</b> — Auto-mask emails, phones, Aadhaar, PAN,
+                            UPI &amp; account numbers locally before AI analysis
+                        </span>
+                    </label>
+                    <span class="privacy-badge" id="privacySummary" aria-live="polite">0 items masked</span>
+                </div>
+
+                <div class="row actions">
+                    <button type="button" class="btn main" id="go">
+                        ✦ Analyze &amp; score with AI →
+                    </button>
+                    <button type="button" class="btn" id="s1">Try a sample</button>
+                    <button type="button" class="link" id="s2">Try low-risk sample</button>
+                    <button type="button" class="link" id="clr" hidden>Clear</button>
+                    <span class="muted sp shortcut">Ctrl / ⌘ + Enter</span>
+                </div>
+                <p class="muted status" id="status" role="status" aria-live="polite"></p>
+            </section>
+
+            <aside class="card how-card enter enter-3" id="how" aria-label="How it works">
+                <p class="muted">A quick guide</p>
+                <h2 class="card-title">How it works</h2>
+                <div class="steps" id="steps">
+                    <button type="button" class="step" aria-pressed="false">
+                        <span class="step-icon" aria-hidden="true">📄</span>
+                        <span class="step-body">
+                            <strong>1. Add the fine print</strong>
+                            <span class="step-text">Paste, drop, or upload the clauses you want to
+                                understand.</span>
+                        </span>
+                    </button>
+                    <button type="button" class="step" aria-pressed="false">
+                        <span class="step-icon" aria-hidden="true">🔒</span>
+                        <span class="step-body">
+                            <strong>2. Protect your privacy</strong>
+                            <span class="step-text">Sensitive details are masked right in your browser before
+                                anything leaves your device.</span>
+                        </span>
+                    </button>
+                    <button type="button" class="step" aria-pressed="false">
+                        <span class="step-icon" aria-hidden="true">✨</span>
+                        <span class="step-body">
+                            <strong>3. AI scores &amp; explains</strong>
+                            <span class="step-text">Get an AI-calculated risk score, highlighted clauses, and next
+                                steps.</span>
+                        </span>
+                    </button>
+                </div>
+                <p class="muted zoom-tip">Hover or click a step to zoom in.</p>
+                <p class="privacy-note">
+                    🔒 <b>No document storage:</b> Fine Print never saves your text or
+                    filenames to any database or browser storage.
+                </p>
+            </aside>
+        </div>
+
+        <section id="res" class="reading-window is-empty enter enter-4" aria-live="polite">
+            <div class="card empty-state" id="resEmpty">
+                <div class="empty-icon" aria-hidden="true">📖</div>
                 <div>
-                    <h1>Read between the lines.</h1>
+                    <p class="muted">Reading window</p>
+                    <h2 class="card-title">Ready to read your fine print.</h2>
                     <p class="muted">
-                        Paste or upload your fine print for an AI-calculated risk score,
-                        plain-language explanations, and privacy-first redaction.
+                        Paste text, click <b>Upload file</b>, drop a <code>.txt</code> /
+                        <code>.md</code> file, or try a sample to calculate your AI risk
+                        score and inspect flagged clauses here.
                     </p>
                 </div>
-                <span class="tag">✦ AI-powered • Privacy protected</span>
-            </header>
-
-            <div class="grid">
-                <section
-                    class="card workspace-card enter enter-2"
-                    id="dropzone"
-                    aria-label="Document input"
-                >
-                    <div class="row">
-                        <div class="tabs" role="tablist" aria-label="Review mode">
-                            <span class="pill" id="pill" aria-hidden="true"></span>
-                            <button
-                                type="button"
-                                class="on"
-                                role="tab"
-                                aria-selected="true"
-                                data-m="doc"
-                            >
-                                📄 Decode a document
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                aria-selected="false"
-                                data-m="terms"
-                            >
-                                🛡 Scan terms &amp; privacy
-                            </button>
-                        </div>
-                        <select id="lang" class="sp" aria-label="Explanation language">
-                            <option>English</option>
-                            <option>Hindi</option>
-                            <option>Kannada</option>
-                            <option>Tamil</option>
-                            <option>Telugu</option>
-                        </select>
-                    </div>
-                    <hr class="sep" />
-                    <div class="row input-head">
-                        <div>
-                            <b>Your text</b>
-                            <span class="muted drag-hint">or drag &amp; drop a file below</span>
-                        </div>
-                        <label class="upload-btn sp" for="file">
-                            <span class="upload-icon" aria-hidden="true">⬆</span>
-                            <span>Upload file <small>(.txt / .md)</small></span>
-                            <input
-                                type="file"
-                                id="file"
-                                class="sr-only"
-                                accept=".txt,.md,text/plain"
-                            />
-                        </label>
-                    </div>
-                    <textarea
-                        id="txt"
-                        maxlength="14000"
-                        placeholder="Paste or drop the clauses you want to understand (.txt or .md)"
-                        aria-describedby="hint count privacySummary"
-                    ></textarea>
-                    <div class="row muted">
-                        <span id="hint"
-                            >A rental agreement, loan offer, hospital bill, job offer or legal
-                            notice.</span
-                        >
-                        <span class="sp" id="count">0 / 14,000</span>
-                    </div>
-
-                    <div class="privacy-bar" role="region" aria-label="Privacy protection">
-                        <label class="privacy-toggle" for="redact">
-                            <input type="checkbox" id="redact" checked />
-                            <span>
-                                <b>🔒 Privacy Guard</b> — Auto-mask emails, phones, Aadhaar, PAN,
-                                UPI &amp; account numbers locally before AI analysis
-                            </span>
-                        </label>
-                        <span class="privacy-badge" id="privacySummary" aria-live="polite"
-                            >0 items masked</span
-                        >
-                    </div>
-
-                    <div class="row actions">
-                        <button type="button" class="btn main" id="go">
-                            ✦ Analyze &amp; score with AI →
-                        </button>
-                        <button type="button" class="btn" id="s1">Try a sample</button>
-                        <button type="button" class="link" id="s2">Try low-risk sample</button>
-                        <button type="button" class="link" id="clr" hidden>Clear</button>
-                        <span class="muted sp shortcut">Ctrl / ⌘ + Enter</span>
-                    </div>
-                    <p class="muted status" id="status" role="status" aria-live="polite"></p>
-                </section>
-
-                <aside
-                    class="card how-card enter enter-3"
-                    id="how"
-                    aria-label="How it works"
-                >
-                    <p class="muted">A quick guide</p>
-                    <h2 class="card-title">How it works</h2>
-                    <div class="steps" id="steps">
-                        <button type="button" class="step" aria-pressed="false">
-                            <span class="step-icon" aria-hidden="true">📄</span>
-                            <span class="step-body">
-                                <strong>1. Add the fine print</strong>
-                                <span class="step-text"
-                                    >Paste, drop, or upload the clauses you want to
-                                    understand.</span
-                                >
-                            </span>
-                        </button>
-                        <button type="button" class="step" aria-pressed="false">
-                            <span class="step-icon" aria-hidden="true">🔒</span>
-                            <span class="step-body">
-                                <strong>2. Protect your privacy</strong>
-                                <span class="step-text"
-                                    >Sensitive details are masked right in your browser before
-                                    anything leaves your device.</span
-                                >
-                            </span>
-                        </button>
-                        <button type="button" class="step" aria-pressed="false">
-                            <span class="step-icon" aria-hidden="true">✨</span>
-                            <span class="step-body">
-                                <strong>3. AI scores &amp; explains</strong>
-                                <span class="step-text"
-                                    >Get an AI-calculated risk score, highlighted clauses, and next
-                                    steps.</span
-                                >
-                            </span>
-                        </button>
-                    </div>
-                    <p class="muted zoom-tip">Hover or click a step to zoom in.</p>
-                    <p class="privacy-note">
-                        🔒 <b>No document storage:</b> Fine Print never saves your text or
-                        filenames to any database or browser storage.
-                    </p>
-                </aside>
             </div>
 
-            <section
-                id="res"
-                class="reading-window is-empty enter enter-4"
-                aria-live="polite"
-            >
-                <div class="card empty-state" id="resEmpty">
-                    <div class="empty-icon" aria-hidden="true">📖</div>
+            <div class="card loading-state" id="resLoading" aria-hidden="true">
+                <div class="scan-track"><span class="scan-bar"></span></div>
+                <div class="loading-row">
+                    <div class="loading-icon">✦</div>
                     <div>
-                        <p class="muted">Reading window</p>
-                        <h2 class="card-title">Ready to read your fine print.</h2>
-                        <p class="muted">
-                            Paste text, click <b>Upload file</b>, drop a <code>.txt</code> /
-                            <code>.md</code> file, or try a sample to calculate your AI risk
-                            score and inspect flagged clauses here.
+                        <h2 class="card-title">Calculating your document score with AI…</h2>
+                        <p class="muted" id="loadingNote">
+                            Checking clauses securely after local privacy masking.
                         </p>
                     </div>
                 </div>
+            </div>
 
-                <div class="card loading-state" id="resLoading" aria-hidden="true">
-                    <div class="scan-track"><span class="scan-bar"></span></div>
-                    <div class="loading-row">
-                        <div class="loading-icon">✦</div>
-                        <div>
-                            <h2 class="card-title">Calculating your document score with AI…</h2>
-                            <p class="muted" id="loadingNote">
-                                Checking clauses securely after local privacy masking.
-                            </p>
-                        </div>
+            <div class="res-content" id="resContent">
+                <div class="card top">
+                    <div class="top-copy">
+                        <p class="muted" id="kind"></p>
+                        <h2 id="title"></h2>
+                        <p id="sum"></p>
+                        <p class="muted score-reason" id="scoreReason"></p>
+                    </div>
+                    <div class="score" id="score">
+                        <span id="scoreLabel">AI-calculated risk score</span><br /><big id="num">0</big>
+                        / 100
+                        <div class="bar"><i id="fill"></i></div>
+                        <b id="level"></b>
                     </div>
                 </div>
-
-                <div class="res-content" id="resContent">
-                    <div class="card top">
-                        <div class="top-copy">
-                            <p class="muted" id="kind"></p>
-                            <h2 id="title"></h2>
-                            <p id="sum"></p>
-                            <p class="muted score-reason" id="scoreReason"></p>
-                        </div>
-                        <div class="score" id="score">
-                            <span id="scoreLabel">AI-calculated risk score</span><br /><big
-                                id="num"
-                                >0</big
-                            >
-                            / 100
-                            <div class="bar"><i id="fill"></i></div>
-                            <b id="level"></b>
-                        </div>
+                <div class="two">
+                    <div class="card">
+                        <h3 class="sub-title">Your text, marked up</h3>
+                        <p id="marked"></p>
                     </div>
-                    <div class="two">
-                        <div class="card">
-                            <h3 class="sub-title">Your text, marked up</h3>
-                            <p id="marked"></p>
-                        </div>
-                        <div>
-                            <h3 class="sub-title marked-head">
-                                What to watch out for <span class="chip" id="n">0</span>
-                            </h3>
-                            <div id="risks"></div>
-                        </div>
+                    <div>
+                        <h3 class="sub-title marked-head">
+                            What to watch out for <span class="chip" id="n">0</span>
+                        </h3>
+                        <div id="risks"></div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="hero rv" id="overview">
-                <div>
-                    <span class="tag">✦ Why read the fine print</span>
-                    <h2 class="hero-title">You agreed to this.<i>Did you read it?</i></h2>
-                    <p class="muted hero-copy">
-                        From rental agreements to privacy policies, Fine Print explains what you’re
-                        agreeing to and flags the clauses worth a second look.
-                    </p>
-                </div>
-                <div class="art" aria-hidden="true">
-                    <div class="blob"></div>
-                    <div class="doc">
-                        <b style="width: 60%"></b><b></b><b style="width: 85%"></b><b></b><b></b
-                        ><b style="width: 70%"></b><b style="width: 40%"></b>
-                    </div>
-                    <div class="flag">❗ Clause flagged</div>
-                </div>
-            </section>
-
-            <section class="card rate rv" id="ratings">
-                <div>
-                    <p class="muted">Community feedback</p>
-                    <h2 class="card-title">How helpful is Fine Print?</h2>
-                    <p>Overall rating <b id="avg">–</b><br />Total ratings <b id="tot">0</b></p>
-                    <p id="pct"></p>
-                    <p class="muted" id="src"></p>
-                </div>
-                <div>
-                    <b>Rating breakdown</b>
-                    <div id="bd"></div>
-                </div>
-                <div>
-                    <b>Rate your experience</b>
-                    <div class="stars" id="stars"></div>
-                    <p id="thanks" role="status"></p>
-                    <button type="button" class="link" id="again" hidden>Try another rating</button>
-                </div>
-            </section>
-        </main>
-
-        <footer>
-            <div class="w row">
-                <span class="logo">Fine Print.</span>
-                <p class="muted foot-copy">
-                    Fine Print is for information, not legal advice. Document scores are calculated
-                    with Google Gemini through Firebase; with Privacy Guard on, sensitive personal
-                    details (emails, phone numbers, Aadhaar, PAN, UPI, and account numbers) are
-                    masked in your browser first. Filenames and document text are never stored.
-                    Anonymous star ratings are stored in Firebase.
+        <section class="hero rv" id="overview">
+            <div>
+                <span class="tag">✦ Why read the fine print</span>
+                <h2 class="hero-title">You agreed to this.<i>Did you read it?</i></h2>
+                <p class="muted hero-copy">
+                    From rental agreements to privacy policies, Fine Print explains what you’re
+                    agreeing to and flags the clauses worth a second look.
                 </p>
             </div>
-        </footer>
+            <div class="art" aria-hidden="true">
+                <div class="blob"></div>
+                <div class="doc">
+                    <b style="width: 60%"></b><b></b><b style="width: 85%"></b><b></b><b></b><b
+                        style="width: 70%"></b><b style="width: 40%"></b>
+                </div>
+                <div class="flag">❗ Clause flagged</div>
+            </div>
+        </section>
 
-        <script type="module" src="js/app.js"></script>
-    </body>
+        <section class="card rate rv" id="ratings">
+            <div>
+                <p class="muted">Community feedback</p>
+                <h2 class="card-title">How helpful is Fine Print?</h2>
+                <p>Overall rating <b id="avg">–</b><br />Total ratings <b id="tot">0</b></p>
+                <p id="pct"></p>
+                <p class="muted" id="src"></p>
+            </div>
+            <div>
+                <b>Rating breakdown</b>
+                <div id="bd"></div>
+            </div>
+            <div>
+                <b>Rate your experience</b>
+                <div class="stars" id="stars"></div>
+                <p id="thanks" role="status"></p>
+                <button type="button" class="link" id="again" hidden>Try another rating</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="w row">
+            <span class="logo">Fine Print.</span>
+            <p class="muted foot-copy">
+                "People sign rental agreements and tap 'I agree' without reading. Fine Print takes that text, explains
+                it in simple language, highlights the risky clauses, gives a risk score and tells you what to ask before
+                agreeing."
+            </p>
+        </div>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+
 </html>
