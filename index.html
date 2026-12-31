@@ -165,7 +165,10 @@
             <div class="res-content" id="resContent">
                 <div class="card top">
                     <div class="top-copy">
-                        <p class="muted" id="kind"></p>
+                        <div class="res-meta">
+                            <p class="muted" id="kind"></p>
+                            <span class="model-pill" id="modelBadge" hidden></span>
+                        </div>
                         <h2 id="title"></h2>
                         <p id="sum"></p>
                         <p class="muted score-reason" id="scoreReason"></p>
@@ -175,6 +178,17 @@
                         / 100
                         <div class="bar"><i id="fill"></i></div>
                         <b id="level"></b>
+                    </div>
+                </div>
+                <div class="card breakdown-card" id="scoreBreakdownWrap" hidden>
+                    <div class="breakdown-head">
+                        <h3 class="sub-title">Exact score breakdown</h3>
+                        <span class="muted" id="breakdownFormula"></span>
+                    </div>
+                    <div class="breakdown-grid" id="scoreBreakdown"></div>
+                    <div class="safeguards" id="safeguardsWrap" hidden>
+                        <b>✓ Protective clauses spotted</b>
+                        <ul id="safeguards"></ul>
                     </div>
                 </div>
                 <div class="two">

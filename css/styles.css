@@ -818,8 +818,105 @@ textarea:focus {
     flex: 1;
     min-width: 260px;
 }
+.res-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+.model-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #e8efdc;
+    border: 1px solid #cdd9bc;
+    color: var(--d);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
 .score-reason {
     margin-top: 8px;
+}
+.breakdown-card {
+    margin-top: 18px;
+    padding: 20px 24px;
+}
+.breakdown-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.breakdown-head .sub-title {
+    font-size: 1.55rem;
+}
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+.metric {
+    background: #f7f9f2;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    transition:
+        transform 0.3s var(--ease),
+        border-color 0.3s var(--ease),
+        box-shadow 0.3s var(--ease);
+}
+.metric:hover {
+    transform: translateY(-2px);
+    border-color: #c2d1b3;
+    box-shadow: 0 8px 20px #183a2e10;
+}
+.metric-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+}
+.metric-top b {
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+.metric .bar {
+    height: 7px;
+    margin: 6px 0;
+}
+.metric-weight {
+    font-size: 0.76rem;
+    color: var(--m);
+}
+.safeguards {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+    color: var(--d);
+}
+.safeguards ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.safeguards li {
+    background: #e8f2dc;
+    border: 1px solid #c9dbb6;
+    color: var(--d);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.85rem;
 }
 .score {
     background: #fcebdd;
@@ -988,6 +1085,9 @@ footer .logo {
     .rate {
         grid-template-columns: 1fr;
     }
+    .breakdown-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .score {
         min-width: 100%;
     }
@@ -1024,6 +1124,11 @@ footer .logo {
     }
     .shortcut {
         display: none;
+    }
+}
+@media (max-width: 520px) {
+    .breakdown-grid {
+        grid-template-columns: 1fr;
     }
 }
 @media (prefers-reduced-motion: reduce) {

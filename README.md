@@ -18,7 +18,7 @@ Fine-Print/
 
 - **Workspace-first layout:** Upload/paste workspace and reading window open at the start of the page.
 - **Drag & drop + prominent upload button:** Supports `.txt` and `.md` files (up to 2 MB, trimmed to 14,000 characters).
-- **AI document scoring:** Uploaded files, samples, and manual reviews use Google Gemini (`gemini-3.8-flash` via Firebase AI) to compute a 0–100 risk score with a short score reason and highlighted clauses. If live AI is unavailable, it clearly falls back to a local browser phrase check.
+- **AI document scoring:** Uploaded files, samples, and manual reviews use **Gemini 3.8 Flash (High reasoning)** via Firebase AI (`GoogleAIBackend`) with structured JSON schema output, exact weighted 4-category rubrics for both agreements (`doc`) and Terms & Conditions (`terms`), in-memory caching, and automatic failover to `gemini-3.6-flash`, `gemini-3.5-flash-lite`, and local weighted phrase checks if unavailable.
 - **Privacy Guard (on by default):** Automatically masks emails, UPI IDs, PAN, IFSC, Aadhaar/12-digit IDs, card/account numbers, and phone numbers locally in the browser *before* sending text to AI. Filenames and document text are never logged or stored.
 - **Interactive "How it works" zoom:** Hover, focus, or click steps to smoothly zoom them in while sibling steps zoom out.
 
