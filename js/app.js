@@ -36,23 +36,23 @@ const MODEL_CHAIN = [
 /* Exact weighted scoring rubrics tailored for Documentation vs Terms & Conditions */
 const RUBRICS = {
     doc: {
-        label: "Weighted agreement rubric",
-        formula: "30% fairness + 30% financial + 25% exit + 15% clarity",
+        label: "Weighted agreement risk rubric",
+        formula: "30% fairness + 30% financial + 25% exit + 15% clarity (0 = safe, 100 = high risk)",
         categories: [
-            { key: "fairness", label: "Fairness & discretion", weight: 0.3 },
-            { key: "financial", label: "Financial & fees", weight: 0.3 },
-            { key: "exitRights", label: "Exit & lock-in", weight: 0.25 },
-            { key: "transparency", label: "Notice & clarity", weight: 0.15 },
+            { key: "fairness", label: "Fairness risk", weight: 0.3 },
+            { key: "financial", label: "Financial risk", weight: 0.3 },
+            { key: "exitRights", label: "Exit & lock-in risk", weight: 0.25 },
+            { key: "transparency", label: "Notice & clarity risk", weight: 0.15 },
         ],
     },
     terms: {
-        label: "Weighted T&C / privacy rubric",
-        formula: "35% privacy + 25% permissions + 20% billing + 20% rights",
+        label: "Weighted T&C / privacy risk rubric",
+        formula: "35% privacy + 25% permissions + 20% billing + 20% rights (0 = safe, 100 = high risk)",
         categories: [
-            { key: "dataPrivacy", label: "Data privacy & sharing", weight: 0.35 },
-            { key: "permissions", label: "Device permissions", weight: 0.25 },
-            { key: "billingRenewal", label: "Billing & renewal", weight: 0.2 },
-            { key: "userRights", label: "User rights & terms", weight: 0.2 },
+            { key: "dataPrivacy", label: "Data privacy risk", weight: 0.35 },
+            { key: "permissions", label: "Permissions risk", weight: 0.25 },
+            { key: "billingRenewal", label: "Billing & renewal risk", weight: 0.2 },
+            { key: "userRights", label: "User rights risk", weight: 0.2 },
         ],
     },
 };
@@ -65,6 +65,7 @@ const esc = (s) =>
     );
 
 let mode = "doc";
+let userChoseMode = false;
 let run = 0;
 let timer = null;
 let scoreRaf = null;
@@ -100,13 +101,13 @@ const rules = [
         cat: { doc: "fairness", terms: "userRights" },
     },
     {
-        re: /forfeit|may not terminate|non-?refundable|lock-?in|early exit|bond/i,
+        re: /\b(forfeit|may not terminate|non-?refundable|lock-?in|early exit|service bond|employment bond)\b/i,
         level: "high",
         title: "Exit or refund penalty",
         why: "You could lose money or be locked in without a fair exit.",
         next: "Ask for a notice period and a smaller, capped exit fee.",
         cat: { doc: "exitRights", terms: "userRights" },
-        negate: /\b(no|without( any)?)\s+(forfeit|lock-?in|exit penalty|early exit fee)\b/i,
+        negate: /\b(no|without( any)?)\s+(forfeit|lock-?in|exit penalty|early exit fee|bond)\b/i,
     },
     {
         re: /change these terms.*at any time|without (prior )?notice|deemed accepted/i,
@@ -133,7 +134,7 @@ const rules = [
         cat: { doc: "financial", terms: "userRights" },
     },
     {
-        re: /arbitrator appointed by|waive.*(right|claim|class)|indemnif|exclusive jurisdiction/i,
+        re: /arbitrator appointed by|\bwaive\b[^.;\n]{0,35}\b(right|claim|class|jury|trial)\b|\bindemnif(?:y|ication)\b|\bexclusive jurisdiction\b/i,
         level: "high",
         title: "Disputes & rights restriction",
         why: "Your ability to challenge them fairly or seek legal remedy is limited.",
@@ -141,16 +142,16 @@ const rules = [
         cat: { doc: "fairness", terms: "userRights" },
     },
     {
-        re: /\b(sell|share|transfer|moneti[sz]e)\b.*(data|information|third|broker|advertis)/i,
+        re: /\b(sell|share|transfer|moneti[sz]e|disclose)\b[^.;\n]{0,45}\b(personal\s+(?:data|information|details)|your\s+(?:data|information|details|personal)|user\s+(?:data|information)|third[- ]part(?:y|ies)|data\s+brokers?)\b/i,
         level: "high",
         title: "Data selling or sharing",
         why: "Your personal information may be passed to third parties or brokers.",
         next: "Look for an opt-out or avoid sharing sensitive data.",
         cat: { doc: "transparency", terms: "dataPrivacy" },
-        negate: /\b(not|never|don't|do not|will not|won't)\s+(sell|share|transfer|moneti[sz]e)\b/i,
+        negate: /\b(not|never|don['’]t|do not|will not|won['’]t|may not|cannot)\s+(?:sell|share|transfer|moneti[sz]e|disclose)\b/i,
     },
     {
-        re: /contacts|\bsms\b|microphone|camera|background|keystroke|install (other|additional)|call log/i,
+        re: /\b(contacts|\bsms\b|microphone|camera|background location|in the background|keystroke|install (?:other|additional)|call logs?)\b/i,
         level: "high",
         title: "Intrusive device permissions",
         why: "This requests broad device access beyond what basic apps need.",
@@ -158,13 +159,13 @@ const rules = [
         cat: { doc: "fairness", terms: "permissions" },
     },
     {
-        re: /track.*(across|other)|fingerprint|retain.*indefinitely|permanent storage/i,
+        re: /\btrack(?:s|ing)?\b[^.;\n]{0,35}\b(across|other (?:apps|websites|sites))\b|\bfingerprint(?:ing)?\b|\bretain\b[^.;\n]{0,30}\bindefinitely\b|\bpermanent storage\b/i,
         level: "med",
         title: "Cross-app tracking or indefinite retention",
         why: "Your activity or data may be followed across services or kept indefinitely.",
         next: "Disable ad tracking and check how to request deletion.",
         cat: { doc: "transparency", terms: "dataPrivacy" },
-        negate: /\b(not|never|don't|do not|will not|won't)\s+(track|retain)\b/i,
+        negate: /\b(not|never|don['’]t|do not|will not|won['’]t)\s+(track|retain)\b/i,
     },
     {
         re: /renews? automatically|auto-?renew|recurring charge|auto-?debit/i,
@@ -176,7 +177,7 @@ const rules = [
         negate: /\b(no|not|never|does not|won't)\s+(automatically\s+)?(auto-?renew|renew automatically|recurring charge)\b/i,
     },
     {
-        re: /perpetual|irrevocable|royalty-?free.*sub-?licen/i,
+        re: /\b(perpetual|irrevocable)\b[^.;\n]{0,45}\blicen[cs]e\b|\broyalty-?free\b[^.;\n]{0,45}\bsub-?licen[cs]/i,
         level: "high",
         title: "Permanent content licence",
         why: "They can keep using, reproducing, or redistributing your content.",
@@ -595,6 +596,8 @@ function show(d, text, kind, scoreLabel = "AI-calculated risk score", badgeText 
     }
 
     const s = clampScore(d.score);
+    const highCount = d.risks.filter((r) => r.level === "high").length;
+    const isMixedLow = s <= 30 && highCount > 0;
     const start = performance.now();
     const tick = (t) => {
         const p = Math.max(0, Math.min(1, (t - start) / 700));
@@ -604,8 +607,10 @@ function show(d, text, kind, scoreLabel = "AI-calculated risk score", badgeText 
     };
     scoreRaf = requestAnimationFrame(tick);
 
-    $("score").style.background = s > 60 ? "#fcebdd" : s > 30 ? "#f8edc4" : "#e4efd8";
-    $("score").style.color = s > 60 ? "var(--red)" : s > 30 ? "var(--amb)" : "var(--m)";
+    $("score").style.background =
+        s > 60 ? "#fcebdd" : s > 30 || isMixedLow ? "#f8edc4" : "#e4efd8";
+    $("score").style.color =
+        s > 60 ? "var(--red)" : s > 30 || isMixedLow ? "var(--amb)" : "var(--m)";
 
     renderBreakdown(d, mode);
 
@@ -627,7 +632,9 @@ function show(d, text, kind, scoreLabel = "AI-calculated risk score", badgeText 
             ? "🚩 High risk. Review before signing"
             : s > 30
               ? "⚠ Medium risk. Ask questions"
-              : "✓ Low risk";
+              : isMixedLow
+                ? `⚠ Low overall score, but ${highCount} high-risk clause${highCount > 1 ? "s" : ""} flagged`
+                : "✓ Low risk";
 
     const spans = d.risks
         .map((r, i) => {
@@ -846,6 +853,46 @@ async function aiWithFailover(sanitizedText, activeMode, lang, onModelAttempt) {
     throw lastError || new Error("All AI models unavailable");
 }
 
+function formatAiError(err) {
+    const raw = `${err?.code || ""} ${err?.message || ""}`.toLowerCase();
+    if (raw.includes("429") || raw.includes("resource-exhausted") || raw.includes("quota")) {
+        return "quota/rate limit reached";
+    }
+    if (raw.includes("timeout") || raw.includes("timed-out")) return "AI request timed out";
+    if (raw.includes("network") || raw.includes("failed to fetch") || raw.includes("offline")) {
+        return "network offline";
+    }
+    if (raw.includes("permission") || raw.includes("403") || raw.includes("api key")) {
+        return "API access restricted";
+    }
+    if (raw.includes("not found") || raw.includes("404")) return "model unavailable";
+    return "live AI unavailable";
+}
+
+function detectMode(text) {
+    const termsHits = (
+        text.match(
+            /\b(terms of service|terms and conditions|privacy policy|community guidelines|copyright notices|cookies?|personal data|personal information|third[- ]part(?:y|ies)|account deletion|data retention|paid service terms|advertising on|app permissions)\b/gi,
+        ) || []
+    ).length;
+    const docHits = (
+        text.match(
+            /\b(landlord|tenant|security deposit|monthly rent|lease agreement|hospital bill|salary|employer|employee|borrower|lender|emi|loan offer|legal notice)\b/gi,
+        ) || []
+    ).length;
+    if (termsHits >= 2 && termsHits > docHits) return "terms";
+    if (docHits >= 2 && docHits > termsHits) return "doc";
+    return null;
+}
+
+function maybeAutoSwitchMode(rawText) {
+    if (userChoseMode) return false;
+    const detected = detectMode(rawText);
+    if (!detected || detected === mode) return false;
+    setMode(detected, { clearText: false, isManual: false });
+    return true;
+}
+
 async function review(sourceLabel = "") {
     const rawText = $("txt").value.trim();
     clearTimeout(timer);
@@ -855,7 +902,11 @@ async function review(sourceLabel = "") {
         return;
     }
 
+    const autoSwitched = maybeAutoSwitchMode(rawText);
     const activeMode = mode;
+    const modeNote = autoSwitched
+        ? `Auto-switched to ${activeMode === "terms" ? "Scan terms & privacy" : "Decode a document"}. `
+        : "";
     const lang = $("lang").value;
     const safe = updatePrivacyBadge(rawText);
     const key = cacheKeyFor(activeMode, lang, safe.text);
@@ -874,7 +925,7 @@ async function review(sourceLabel = "") {
             "Exact AI risk score",
             `${cached.modelLabel} • Cached`,
         );
-        setStatus("Loaded instant cached AI score (0 API quota used).");
+        setStatus(`${modeNote}Loaded instant cached AI score (0 API quota used).`);
         $("res").scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
     }
@@ -891,8 +942,8 @@ async function review(sourceLabel = "") {
     setLoadingState(`${privacyPrefix}Starting ${MODEL_CHAIN[0].label}…`);
     setStatus(
         sourceLabel
-            ? `${sourceLabel} — running deep AI scoring…`
-            : "Running deep AI scoring…",
+            ? `${modeNote}${sourceLabel} — running deep AI scoring…`
+            : `${modeNote}Running deep AI scoring…`,
     );
     $("res").scrollIntoView({ behavior: "smooth", block: "nearest" });
 
@@ -917,21 +968,22 @@ async function review(sourceLabel = "") {
         show(report, safe.text, kind, "Exact AI risk score", modelLabel);
         setStatus(
             safe.redacted && safe.total > 0
-                ? `Exact AI score ready via ${modelLabel} (${safe.total} item${safe.total > 1 ? "s" : ""} masked).`
-                : `Exact AI score ready via ${modelLabel}.`,
+                ? `${modeNote}Exact AI score ready via ${modelLabel} (${safe.total} item${safe.total > 1 ? "s" : ""} masked).`
+                : `${modeNote}Exact AI score ready via ${modelLabel}.`,
         );
     } catch (e) {
+        const reason = formatAiError(e);
         console.warn("AI review fallback:", e?.code || e?.message || "unknown error");
         if (id !== run) return;
         lastResultSource = "local";
         show(
             local(safe.text),
             safe.text,
-            "Fallback check in your browser (live AI unavailable)",
+            `Fallback check in your browser (${reason})`,
             "Fallback weighted score",
-            "Offline local rules",
+            `Offline rules • ${reason}`,
         );
-        setStatus("Live AI is unavailable right now, so a weighted local fallback score was shown.");
+        setStatus(`${modeNote}Live AI unavailable (${reason}), so weighted local fallback rules were used.`);
     } finally {
         if (id === run) setBusy(false);
     }
@@ -959,6 +1011,7 @@ function handleTextChange() {
     const safe = getSafeText(raw);
     timer = setTimeout(() => {
         if (raw.length > 40) {
+            const autoSwitched = maybeAutoSwitchMode(raw);
             lastResultSource = "preview";
             show(
                 local(safe.text),
@@ -967,7 +1020,11 @@ function handleTextChange() {
                 "Preview weighted score",
                 "Local preview",
             );
-            setStatus("Quick preview updated. Press “Analyze & score with AI” for exact AI scoring.");
+            setStatus(
+                autoSwitched
+                    ? `Auto-switched to ${mode === "terms" ? "Scan terms & privacy" : "Decode a document"}. Press “Analyze & score with AI” for exact AI scoring.`
+                    : "Quick preview updated. Press “Analyze & score with AI” for exact AI scoring.",
+            );
         }
     }, 450);
 }
@@ -1003,6 +1060,7 @@ $("s1").addEventListener("click", () => sample(0));
 $("s2").addEventListener("click", () => sample(1));
 $("clr").addEventListener("click", () => {
     clearTimeout(timer);
+    userChoseMode = false;
     $("txt").value = "";
     changed();
     resetResult();
@@ -1074,24 +1132,36 @@ let dragDepth = 0;
 
 /* Mode tabs */
 const modeButtons = [...document.querySelectorAll("[data-m]")];
-modeButtons.forEach((b, i) => {
-    b.addEventListener("click", () => {
-        if (mode === b.dataset.m) return;
-        mode = b.dataset.m;
-        $("pill").style.transform = `translateX(${i * 100}%)`;
-        modeButtons.forEach((x) => {
-            const active = x === b;
-            x.classList.toggle("on", active);
-            x.setAttribute("aria-selected", String(active));
-        });
+function setMode(nextMode, { clearText = true, isManual = false } = {}) {
+    if (isManual) userChoseMode = true;
+    const i = modeButtons.findIndex((x) => x.dataset.m === nextMode);
+    if (i < 0) return;
+    mode = nextMode;
+    $("pill").style.transform = `translateX(${i * 100}%)`;
+    modeButtons.forEach((x) => {
+        const active = x.dataset.m === nextMode;
+        x.classList.toggle("on", active);
+        x.setAttribute("aria-selected", String(active));
+    });
+    $("hint").textContent = i
+        ? "Terms of service, privacy policy or app permissions."
+        : "A rental agreement, loan offer, hospital bill, job offer or legal notice.";
+    if (clearText) {
         $("txt").value = "";
         changed();
         clearTimeout(timer);
         resetResult();
         setStatus("");
-        $("hint").textContent = i
-            ? "Terms of service, privacy policy or app permissions."
-            : "A rental agreement, loan offer, hospital bill, job offer or legal notice.";
+    }
+}
+
+modeButtons.forEach((b) => {
+    b.addEventListener("click", () => {
+        if (mode === b.dataset.m) {
+            userChoseMode = true;
+            return;
+        }
+        setMode(b.dataset.m, { clearText: true, isManual: true });
     });
 });
 
